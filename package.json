@@ -1,0 +1,30 @@
+{
+  "name": "@lexiploy/client",
+  "version": "1.0.0",
+  "description": "Load i18next translations from the Lexiploy CDN with caching, ETag revalidation and offline fallback",
+  "keywords": ["i18n", "i18next", "i18next-backend", "translation", "localization", "lexiploy"],
+  "homepage": "https://lexiploy.com/integrate.md",
+  "bugs": "https://github.com/lexiploy-dev/client-js/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lexiploy-dev/client-js.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.mjs"
+    }
+  },
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "files": ["index.mjs", "index.d.ts"],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
