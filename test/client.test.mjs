@@ -64,3 +64,23 @@ test("i18next backend, format and plural", async () => {
   assert.equal(lx.plural(m, "item", 5, "en"), "items");
   assert.throws(() => createLexiploy({}), /project is required/);
 });
+
+test("does not fetch locales or namespaces that would leave the project path", async () => {
+  const fetch = fakeFetch([{ body: { hi: "Hello" } }]);
+  const lx = createLexiploy({ project: "shop", fetch, fallback: { en: { common: { hi: "Hi" } } } });
+  for (const [locale, ns] of [
+    ["../../../evil/production/latest/en", "common"],
+    ["..", "common"],
+    [".", "common"],
+    ["en/../../../evil/production/latest/en", "common"],
+    ["en", "../../../../evil/production/latest/en/common"],
+    ["en?x=", "common"],
+    ["en#", "common"],
+    ["en%2F..", "common"],
+  ]) {
+    assert.deepEqual(await lx.load(locale, ns), {}, `${locale} ${ns}`);
+  }
+  assert.equal(fetch.calls.length, 0);
+  assert.deepEqual(await lx.load("zh-Hant_TW", "app.common"), { hi: "Hello" });
+  assert.equal(fetch.calls[0].url, "https://lexiploy.com/shop/production/latest/zh-Hant_TW/app.common.json");
+});
