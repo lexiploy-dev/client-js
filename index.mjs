@@ -28,6 +28,13 @@ export function createLexiploy(options) {
   const memory = new Map(); // url → {etag, data, at}
   const inflight = new Map();
 
+  // Locale and namespace become URL path segments, and they often come from the visitor (?lng=,
+  // Accept-Language, a cookie). Only plain codes are fetched: "/", "?", "#", "%" or a leading "."
+  // would let "../../other/production/latest/en" load another project's files from the CDN.
+  const isSafeSegment = (value) => typeof value === "string" && /^[A-Za-z0-9@_-][A-Za-z0-9@._-]{0,127}$/.test(value);
+  const own = (object, key) => (object != null && Object.hasOwn(object, key) ? object[key] : undefined);
+  const fallbackFor = (locale, ns) => own(own(fallback, locale), ns) ?? {};
+
   const urlFor = (locale, ns) => `${cdn.replace(/\/$/, "")}/${project}/${environment}/latest/${locale}/${ns}.json`;
 
   async function readStored(url) {
@@ -62,6 +69,7 @@ export function createLexiploy(options) {
 
   /** Messages for one locale and namespace; never throws. */
   async function load(locale, ns = "common") {
+    if (!isSafeSegment(locale) || !isSafeSegment(ns)) return fallbackFor(locale, ns);
     const url = urlFor(locale, ns);
     let entry = memory.get(url) ?? (await readStored(url));
     if (entry && Date.now() - entry.at < ttl) return entry.data;
@@ -78,7 +86,7 @@ export function createLexiploy(options) {
       );
     }
     entry = await inflight.get(url);
-    return entry?.data ?? fallback[locale]?.[ns] ?? {};
+    return entry?.data ?? fallbackFor(locale, ns);
   }
 
   /** i18next backend plugin. */

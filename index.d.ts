@@ -34,7 +34,10 @@ export interface LexiployBackend {
 }
 
 export interface Lexiploy {
-  /** Messages for one locale and namespace; never throws. */
+  /**
+   * Messages for one locale and namespace; never throws. A locale or namespace with characters other than
+   * letters, digits, "-", "_", "@" and "." (or starting with ".") is not fetched: `fallback` or {} is returned.
+   */
   load(locale: string, ns?: string): Promise<Messages>;
   /** i18next backend plugin: `i18next.use(lx.backend())`. */
   backend(): LexiployBackend;
